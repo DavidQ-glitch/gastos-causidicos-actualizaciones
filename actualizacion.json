@@ -1,10 +1,10 @@
 {
   "programa": "gastos-causidicos-moreno",
-  "version": 24,
+  "version": 26,
   "archivo": "Causidicos_y_convenios_Moreno.html",
-  "sha256": "d44fe7f90e07ce1266f1c110dc82cbc4f3885aa940d12187fdae45504bc27717",
-  "tamano": 764095,
-  "fecha": "2026-11-26",
-  "notas": "",
-  "firma": "G18WEFia/FL/WgA1HMYli3Hf/Zy8eQDpEX4igNK29eAI6+EgqY5gzgil28Hb2Mef+lZe6f0tQ+AIP2d1rhjzeg=="
+  "sha256": "5bce1c9ed5d91ad302bce2640870e0a29c3c0c562bc2cab85680b0ee1fd6a1a9",
+  "tamano": 771519,
+  "fecha": "2026-11-30",
+  "notas": "Se modifico informe de deuda para el contribuyente",
+  "firma": "ZpAc6h2E/3JKQcxSdi6q3Dy3GxebfRJHbEKs9zAJ74tnbJpBdSw3nHvoUrrj/SZflhxxA72dJDmhNPN+5rdM5A=="
 }

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head>
   <meta charset="UTF-8">
-  <meta name="gcm-version" content="24">
+  <meta name="gcm-version" content="26">
   <!-- Gastos Causídicos y Convenios. © 2026 Dr. Jorge Gustavo David Quintana (estudiodavidquintana@gmail.com).
        Todos los derechos reservados. Obra protegida por la Ley 11.723. Prohibida su venta, reproducción,
        distribución o modificación sin autorización escrita del autor. Ver "Términos y condiciones" en el programa. -->
@@ -40,6 +40,7 @@
     .lg-btn { width:100%; margin-top:14px; padding:11px; border:0; border-radius:10px; background:#0284c7; color:#fff; font-weight:800; font-size:13.5px; cursor:pointer; display:flex; gap:8px; align-items:center; justify-content:center; }
     .lg-btn:hover { background:#0369a1; }
     .campo-falta { border-color:#f43f5e !important; background-color:#fff1f2 !important; }
+    .fila-retirada { display:none !important; }
     .campo-dudoso { border-color:#f59e0b !important; background-color:#fffbeb !important; }
     .campo-señalado { outline:3px solid #f43f5e !important; outline-offset:2px; }
     .marca-obligatorio { color:#e11d48; font-weight:800; }
@@ -945,44 +946,28 @@
                     <td class="py-3 px-3 text-emerald-700 text-xs font-semibold">Total General Exigible (Causídicos + Capital + Gastos Extra)</td>
                   </tr>
 
-                  <!-- Primer pago del contribuyente (honorarios en cuotas y/o plan de pagos) -->
-                  <tr id="filaPrimerPago" class="hidden">
-                    <td colspan="3" class="span-full" id="celdaPrimerPago" style="padding:10px 12px;"></td>
-                  </tr>
-
-                  <tr class="bg-yellow-200/90 text-yellow-950 font-semibold border border-yellow-300">
+                  <tr class="fila-retirada bg-yellow-200/90 text-yellow-950 font-semibold border border-yellow-300">
                     <td class="py-2 px-3">Monto tomado para calculo de tasa de justicia</td>
                     <td class="py-2 px-3 text-right font-bold" id="tblCertificadoTasaVal">$ 22.222,00</td>
                     <td class="col-fin hidden py-2 px-3 text-right font-bold bg-amber-50/70" id="finCertificadoTasaVal"></td>
                     <td class="py-2 px-3 text-yellow-900 text-[11px]">Base declarada</td>
                   </tr>
-                  <tr class="bg-indigo-50/50 hover:bg-indigo-50 transition border-t-2 border-indigo-300">
+                  <tr class="fila-retirada bg-indigo-50/50 hover:bg-indigo-50 transition border-t-2 border-indigo-300">
                     <td class="py-2.5 px-3 font-bold text-indigo-900" id="tblCuotasLabel">honorarios 3 cuota(s)</td>
                     <td class="py-2.5 px-3 text-right font-extrabold text-indigo-700" id="tblHonorariosCuotaVal">$ 53.232,00</td>
                     <td class="col-fin hidden py-2.5 px-3 text-right font-extrabold text-indigo-700 bg-amber-50/70" id="finHonorariosCuotaVal"></td>
                     <td class="py-2.5 px-3 text-indigo-600 font-medium" id="tblCuotasSubtexto">Cuota individual</td>
                   </tr>
-                  <tr class="fila-aclaracion-honorarios bg-indigo-50/40">
+                  <tr class="fila-retirada fila-aclaracion-honorarios bg-indigo-50/40">
                     <td colspan="3" class="span-full py-1.5 px-3 pl-6 text-[10px] italic text-slate-600 leading-snug" id="tblAclaracionHonorarios"></td>
                   </tr>
 
-                  <tr class="text-slate-500 text-[11px]">
-                    <td class="span-casi py-3 px-3" colspan="2">
-                      <span class="font-bold text-slate-700">Cuenta/Partida/Patente:</span> <span id="tblFooterCuenta">4545</span><span id="tblFooterCertificados"></span>
-                    </td>
-                    <td class="py-3 px-3 text-right">
-                      <span id="tblFooterFecha">Fecha: 2026-09-08</span>
-                    </td>
-                  </tr>
-
-                  <tr class="bg-amber-50/80 text-amber-950 border-t border-amber-200 text-[11px] leading-snug">
-                    <td colspan="3" class="span-full py-2.5 px-3 italic">
-                      <span class="font-bold text-amber-900">Nota:</span> Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modificaciones en base a eventuales aumentos de las Tasas Judiciales, al Estado Procesal de los autos y al incremento de intereses y recargos del capital reclamado y demás normativa tributaria.-
-                    </td>
-                  </tr>
 
                 </tbody>
               </table>
+
+              <!-- Cuadros "Si paga de contado" / "Si adhiere al plan de pagos" -->
+              <div id="bloquePagos" style="margin-top:14px;"></div>
 
               <!-- Cuadro del Plan de Cuotas pegado desde el programa externo -->
               <div id="printPlanBlock" class="mt-5 pt-4 border-t-2 border-slate-300 hidden">
@@ -992,6 +977,17 @@
                   <img id="printPlanImg" src="" alt="Plan de cuotas" class="max-w-full border border-slate-400 rounded">
                 </div>
                 <div id="printPlanDesglose" class="mt-3"></div>
+              </div>
+
+              <!-- Pie del informe: datos de referencia y nota (siempre al final) -->
+              <div id="pieInforme" style="margin-top:16px; page-break-inside:avoid; break-inside:avoid;">
+                <div class="text-slate-500 text-[11px]" style="display:flex; justify-content:space-between; gap:12px; border-top:1px solid #cbd5e1; padding:8px 4px 6px;">
+                  <span><span class="font-bold text-slate-700">Cuenta/Partida/Patente:</span> <span id="tblFooterCuenta">4545</span><span id="tblFooterCertificados"></span></span>
+                  <span id="tblFooterFecha" style="white-space:nowrap;">Fecha: 2026-09-08</span>
+                </div>
+                <div class="bg-amber-50/80 text-amber-950 border-t border-amber-200 text-[11px] leading-snug" style="padding:8px 10px; font-style:italic; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                  <span class="font-bold text-amber-900">Nota:</span> Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modificaciones en base a eventuales aumentos de las Tasas Judiciales, al Estado Procesal de los autos y al incremento de intereses y recargos del capital reclamado y demás normativa tributaria.-
+                </div>
               </div>
             </div>
           </div>
@@ -2750,53 +2746,125 @@ NOTA: Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modif
       }
       return { esPlan, base, baseConocida, nPlan, gastosSinHon, gastosFuera, honEnCuotas, nHon, cuotaHon, total, siguientes, restoTotal, restoCompleto };
     }
+    /* ==========================================================================
+       CUADROS DE PAGO DEL INFORME (opción A)
+       · "SI PAGA DE CONTADO": pago único, o primer pago si los honorarios van en cuotas.
+       · "SI ADHIERE AL PLAN DE PAGOS EN N CUOTAS": primer pago y cuotas siguientes.
+       Sólo contado con honorarios de contado: no hace falta cuadro (el total ya está en la tabla).
+       ========================================================================== */
     function bloquesPrimerPago() {
       if (typeof computedResults === 'undefined' || !computedResults) return [];
       const modo = modoLiquidacion();
       const out = [];
-      if (modo === 'contado' || modo === 'ambas') { const d = datosPrimerPago(computedResults, false); if (d) out.push(d); }
+      if (modo === 'contado' || modo === 'ambas') {
+        const d = datosPrimerPago(computedResults, false);
+        if (d) out.push(d);
+        else if (modo === 'ambas') out.push({ esPlan: false, unico: true, total: redondear2(computedResults.totalMasGastos), gastosFuera: redondear2(computedResults.totalGastosFueraRecibo) });
+      }
       if (modo === 'cuotas' || modo === 'ambas') { const d = datosPrimerPago(computedResults.fin, true); if (d) out.push(d); }
       return out;
     }
     function htmlPrimerPago(forWord) {
       const bloques = bloquesPrimerPago();
       if (!bloques.length) return '';
+      const ambos = bloques.length > 1;
       const exacto = '-webkit-print-color-adjust:exact; print-color-adjust:exact;';
       const fuente = 'font-family:Calibri, Arial, sans-serif;';
       const fs = forWord ? '10.5pt' : '13px';
-      const fsTot = forWord ? '15pt' : '20px';
+      const fsChico = forWord ? '9.5pt' : '12px';
+      const fsTot = forWord ? '14pt' : '18px';
+      const celda = 'padding:4px 10px; font-size:' + fs + '; color:#0f172a; border:none; border-bottom:1px solid #e2e8f0; ' + fuente;
       const fila = function (etq, val) {
-        return '<tr><td style="padding:3px 10px; font-size:' + fs + '; color:#0f172a; ' + fuente + ' border:none;">' + etq + '</td>' +
-          '<td style="padding:3px 10px; font-size:' + fs + '; color:#0f172a; text-align:right; white-space:nowrap; font-weight:bold; ' + fuente + ' border:none;">' + val + '</td></tr>';
+        return '<tr><td style="' + celda + '">' + etq + '</td><td style="' + celda + ' text-align:right; white-space:nowrap; font-weight:bold;">' + val + '</td></tr>';
       };
+      const total = function (etq, val, color) {
+        return '<tr><td style="padding:7px 10px; font-size:' + fsTot + '; font-weight:bold; color:' + color + '; border:none; border-top:2px solid ' + color + '; ' + fuente + '">' + etq + '</td>' +
+          '<td style="padding:7px 10px; font-size:' + fsTot + '; font-weight:bold; color:' + color + '; border:none; border-top:2px solid ' + color + '; text-align:right; white-space:nowrap; ' + fuente + '">' + val + '</td></tr>';
+      };
+      const caja = function (color, titulo, cuerpo) {
+        return '<table class="bloque-primer-pago" cellspacing="0" cellpadding="0" style="border-collapse:collapse; width:100%; margin:' + (forWord ? '10px 0' : '0 0 12px') + '; border:2px solid ' + color + '; page-break-inside:avoid; break-inside:avoid; ' + exacto + '">' +
+          '<tr><td style="padding:6px 10px; background-color:' + color + '; color:#ffffff; font-weight:bold; font-size:' + fs + '; letter-spacing:.3px; border:none; ' + fuente + exacto + '">' + titulo + '</td></tr>' +
+          '<tr><td style="padding:6px 8px; border:none; background-color:#ffffff;">' + cuerpo + '</td></tr></table>';
+      };
+      const tabla = function (filas) { return '<table cellspacing="0" cellpadding="0" style="border-collapse:collapse; width:100%;">' + filas + '</table>'; };
       let h = '';
       bloques.forEach(function (d) {
-        const titulo = 'PRIMER PAGO DEL CONTRIBUYENTE' + (bloques.length > 1 ? (d.esPlan ? ' — CON PLAN DE PAGOS' : ' — DE CONTADO') : '');
-        h += '<table class="bloque-primer-pago" cellspacing="0" cellpadding="0" style="border-collapse:collapse; width:100%; margin:' + (forWord ? '8px 0' : '4px 0') + '; border:2px solid #047857; background-color:#ecfdf5; ' + exacto + '">';
-        h += '<tr><td colspan="2" style="padding:6px 10px; background-color:#047857; color:#ffffff; font-weight:bold; font-size:' + fs + '; letter-spacing:.3px; ' + fuente + exacto + ' border:none;">' + titulo + '</td></tr>';
-        if (d.esPlan) {
-          h += fila('1ª cuota del plan de pagos (N° 1 de ' + (d.nPlan || '—') + ')', d.baseConocida ? formatCurrency(d.base) : 'sin dato');
-        } else {
-          h += fila('Capital', formatCurrency(d.base));
+        if (!d.esPlan) {
+          const gris = '#334155';
+          if (d.unico) {
+            const etq = 'Capital + gastos causídicos (honorarios incluidos)' + (d.gastosFuera > 0 ? ' + gastos por fuera del recibo' : '');
+            h += caja(gris, 'SI PAGA DE CONTADO — pago único', tabla(total(etq, formatCurrency(d.total), gris).replace(/border-top:2px solid #334155;/g, '')));
+            return;
+          }
+          let c = fila('Capital', formatCurrency(d.base));
+          c += fila('Gastos causídicos (sin honorarios)', formatCurrency(d.gastosSinHon));
+          if (d.gastosFuera > 0) c += fila('Gastos por fuera del recibo', formatCurrency(d.gastosFuera));
+          c += fila('1ª cuota de honorarios (1 de ' + d.nHon + ')', formatCurrency(d.cuotaHon));
+          c += total('TOTAL DEL PRIMER PAGO', formatCurrency(d.total), gris);
+          let luego = '';
+          if (d.siguientes.length) luego = '<div style="padding:6px 10px 2px; font-size:' + fsChico + '; color:#334155; ' + fuente + '"><b>Luego:</b> ' + d.siguientes.join('; ') + '.</div>';
+          h += caja(gris, ambos ? 'SI PAGA DE CONTADO — primer pago' : 'PRIMER PAGO DEL CONTRIBUYENTE', tabla(c) + luego);
+          return;
         }
-        h += fila('Gastos causídicos (sin honorarios)', formatCurrency(d.gastosSinHon));
-        if (d.gastosFuera > 0) h += fila('Gastos por fuera del recibo', formatCurrency(d.gastosFuera));
-        h += fila(d.honEnCuotas ? '1ª cuota de honorarios (1 de ' + d.nHon + ')' : 'Honorarios (pago único)', formatCurrency(d.cuotaHon));
-        h += '<tr><td style="padding:7px 10px; font-size:' + fsTot + '; font-weight:bold; color:#064e3b; background-color:#a7f3d0; border-top:2px solid #047857; ' + fuente + exacto + '">TOTAL DEL PRIMER PAGO</td>' +
-          '<td style="padding:7px 10px; font-size:' + fsTot + '; font-weight:bold; color:#064e3b; background-color:#a7f3d0; border-top:2px solid #047857; text-align:right; white-space:nowrap; ' + fuente + exacto + '">' + (d.baseConocida ? formatCurrency(d.total) : 'falta la 1ª cuota del plan') + '</td></tr>';
-        if (d.siguientes.length) {
-          h += '<tr><td colspan="2" style="padding:6px 10px; font-size:' + (forWord ? '9.5pt' : '12px') + '; color:#065f46; line-height:1.4; ' + fuente + ' border:none;"><b>Luego:</b> ' + d.siguientes.join(forWord ? '<br>' : '; ') + '.</td></tr>';
+        /* Plan de pagos */
+        const verde = '#047857';
+        let c = fila('1ª cuota del plan (N° 1 de ' + (d.nPlan || '—') + ')', d.baseConocida ? formatCurrency(d.base) : 'sin dato');
+        c += fila('Gastos causídicos (sin honorarios)', formatCurrency(d.gastosSinHon));
+        if (d.gastosFuera > 0) c += fila('Gastos por fuera del recibo', formatCurrency(d.gastosFuera));
+        c += fila(d.honEnCuotas ? '1ª cuota de honorarios (1 de ' + d.nHon + ')' : 'Honorarios (pago único)', formatCurrency(d.cuotaHon));
+        c += total('TOTAL DEL PRIMER PAGO', d.baseConocida ? formatCurrency(d.total) : 'falta la 1ª cuota del plan', verde);
+        let luego = '';
+        const filasPlan = cuotasDelPlan();
+        if (filasPlan && (filasPlan.length > 1 || (d.honEnCuotas && d.nHon > 1))) {
+          const ultimo = Math.max(filasPlan.length, d.honEnCuotas ? d.nHon : 1);
+          const th = 'padding:4px 10px; font-size:' + (forWord ? '8.5pt' : '10.5px') + '; text-transform:uppercase; letter-spacing:.3px; color:#475569; border:none; border-bottom:1.5px solid #0f172a; ' + fuente;
+          let t = '<tr><td style="' + th + '">Pago</td><td style="' + th + ' text-align:right;">Cuota del plan</td>' + (d.honEnCuotas ? '<td style="' + th + ' text-align:right;">Honorarios</td>' : '') + '<td style="' + th + ' text-align:right;">Total</td></tr>';
+          for (let k = 2; k <= ultimo; k++) {
+            const pl = k <= filasPlan.length ? filasPlan[k - 1] : 0;
+            const ho = (d.honEnCuotas && k <= d.nHon) ? d.cuotaHon : 0;
+            t += '<tr><td style="' + celda + '">Cuota N° ' + k + '</td><td style="' + celda + ' text-align:right; white-space:nowrap;">' + (pl ? formatCurrency(pl) : '—') + '</td>' +
+              (d.honEnCuotas ? '<td style="' + celda + ' text-align:right; white-space:nowrap;">' + (ho ? formatCurrency(ho) : '—') + '</td>' : '') +
+              '<td style="' + celda + ' text-align:right; white-space:nowrap; font-weight:bold;">' + formatCurrency(redondear2(pl + ho)) + '</td></tr>';
+          }
+          luego = '<div style="padding:8px 10px 2px; font-size:' + fsChico + '; color:#065f46; font-weight:bold; ' + fuente + '">Luego:</div>' + tabla(t);
+        } else if (d.siguientes.length) {
+          luego = '<div style="padding:6px 10px 2px; font-size:' + fsChico + '; color:#065f46; ' + fuente + '"><b>Luego:</b> ' + d.siguientes.join('; ') + '.</div>';
         }
-        h += '</table>';
+        h += caja(verde, 'SI ADHIERE AL PLAN DE PAGOS EN ' + (d.nPlan || '') + ' CUOTAS — primer pago', tabla(c) + luego);
       });
       return h;
     }
+    /* Líneas de detalle que reemplazan las filas "Monto tomado para cálculo de tasa" y "honorarios N cuotas" */
+    function detalleBaseTasaInforme() {
+      if (!computedResults) return '';
+      const modo = modoLiquidacion();
+      const fin = computedResults.fin;
+      if (modo === 'ambas') return 'Base: ' + formatCurrency(computedResults.baseTasa) + ' / ' + formatCurrency(fin.baseTasa);
+      if (modo === 'cuotas') return 'Base: ' + formatCurrency(fin.baseTasa);
+      return 'Base: ' + formatCurrency(computedResults.baseTasa);
+    }
+    function detalleCuotasHonorariosInforme() {
+      if (!computedResults) return '';
+      const modo = modoLiquidacion();
+      const fin = computedResults.fin;
+      const enC = (modo !== 'cuotas') && honorariosEnVariasCuotas(computedResults);
+      const enP = (modo !== 'contado') && fin && honorariosEnVariasCuotas(fin);
+      if (!enC && !enP) return '';
+      const n = enC ? computedResults.cuotasCount : fin.cuotasCount;
+      const vals = [];
+      if (enC) vals.push(formatCurrency(computedResults.honorarioCuota));
+      if (enP) vals.push(formatCurrency(fin.honorarioCuota));
+      return 'En ' + n + ' cuotas: ' + vals.join(' / ') + ' c/u';
+    }
     function renderPrimerPago() {
-      const celda = document.getElementById('celdaPrimerPago');
-      if (!celda) return;
-      const html = htmlPrimerPago(false);
-      celda.innerHTML = html;
-      celda.parentElement.classList.toggle('hidden', !html);
+      const cont = document.getElementById('bloquePagos');
+      if (cont) cont.innerHTML = htmlPrimerPago(false);
+      const linea = function (id, texto, estilo) {
+        const el = document.getElementById(id); if (!el || !texto) return;
+        el.insertAdjacentHTML('beforeend', '<div style="' + estilo + '">' + escHtml(texto) + '</div>');
+      };
+      linea('tblTasaDetalle', detalleBaseTasaInforme(), 'font-size:10px; color:#64748b;');
+      linea('tblHonorariosDetalle', detalleCuotasHonorariosInforme(), 'font-size:10.5px; color:#7c3aed; font-weight:700;');
     }
 
     /* Gastos causídicos que corresponden al plan en cuotas (liquidación financiada) */
@@ -3190,7 +3258,7 @@ NOTA: Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modif
       const fechaVal = document.getElementById('inpFecha')?.value || state.fecha || '-';
 
       const juzgVal = textoJuzgadoInforme();
-      if (document.getElementById('previewSubtitle')) document.getElementById('previewSubtitle').textContent = `Expte: ${expteVal}${juzgVal ? ' | ' + juzgVal : ''} | Contribuyente: ${contribVal}`;
+      if (document.getElementById('previewSubtitle')) document.getElementById('previewSubtitle').textContent = `Expte: ${expteVal}${juzgVal ? ' | ' + juzgVal : ''} | Demandado: ${contribVal}`;
       if (document.getElementById('tblContribuyente')) document.getElementById('tblContribuyente').textContent = `${contribVal} (Cuenta: ${cuentaVal})`;
       if (document.getElementById('tblExpte')) document.getElementById('tblExpte').textContent = `expte: ${expteVal}`;
       if (document.getElementById('tblCapital')) document.getElementById('tblCapital').textContent = formatCurrency(capital);
@@ -4077,9 +4145,34 @@ NOTA: Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modif
           const nombreActual = (function () { try { const n = decodeURIComponent(location.pathname.split('/').pop() || ''); return /\.html?$/i.test(n) ? n : m.archivo; } catch (e) { return m.archivo; } })();
           const recordado = await leerArchivoProgramaRecordado();
           const usarRecordado = !!(recordado && recordado.name === nombreActual);
-          decir('Versión ' + m.version + ' descargada y verificada ✔. ' + (usarRecordado
-            ? 'Toque "Reemplazar el programa": se reemplaza ' + nombreActual + ' en el mismo lugar (si el navegador pregunta, toque "Permitir" o "Editar archivo").'
-            : 'Toque "Reemplazar el programa": en la ventana que se abre vaya a la carpeta del programa, elija ' + nombreActual + ', toque Guardar y confirme "Reemplazar". El programa lo recuerda para las próximas actualizaciones.'), '#047857');
+          /* Ruta completa del programa que está abierto (ej. C:\Usuarios\...\programa.html) */
+          const rutaActual = (function () {
+            try {
+              let r = decodeURIComponent(location.pathname);
+              if (location.host) r = '//' + location.host + r;          /* carpeta de red */
+              else if (/^\/[A-Za-z]:\//.test(r)) r = r.slice(1);         /* C:/... */
+              return /^[A-Za-z]:|^\/\//.test(r) ? r.replace(/\//g, '\\') : r;
+            } catch (e) { return ''; }
+          })();
+          const copiarRuta = async function () {
+            if (!rutaActual) return false;
+            try { await navigator.clipboard.writeText(rutaActual); return true; } catch (e) {}
+            try { const t = document.createElement('textarea'); t.value = rutaActual; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch (e) { return false; }
+          };
+          if (usarRecordado) {
+            decir('Versión ' + m.version + ' descargada y verificada ✔. Toque "Reemplazar el programa": se reemplaza ' + nombreActual + ' en el mismo lugar (si el navegador pregunta, toque "Permitir" o "Editar archivo").', '#047857');
+          } else {
+            decir('Versión ' + m.version + ' descargada y verificada ✔.', '#047857');
+            if (msg) {
+              msg.insertAdjacentHTML('beforeend',
+                '<div style="margin-top:8px; padding:8px 10px; border:1px solid #a7f3d0; background:#ecfdf5; border-radius:8px; color:#065f46; line-height:1.45;">' +
+                '<b>Al tocar "Reemplazar el programa" se abre la ventana "Guardar como":</b><br>' +
+                '1. Haga clic en <b>Nombre</b>, borre lo que dice y pegue con <b>Ctrl + V</b> (la ubicación del programa ya queda copiada).<br>' +
+                '2. Toque <b>Guardar</b> y después <b>Sí</b> para reemplazar.<br>' +
+                '<span style="font-size:11px; color:#047857;">Programa en uso: <code style="word-break:break-all;">' + escHtml(rutaActual || nombreActual) + '</code></span><br>' +
+                '<span style="font-size:11px; color:#047857;">Esto se hace sólo la primera vez: después el programa se reemplaza solo.</span></div>');
+            }
+          }
           btn.disabled = false;
           btn.textContent = 'Reemplazar el programa';
           const escribir = async function (destino) {
@@ -4090,12 +4183,21 @@ NOTA: Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modif
           const terminar = function () {
             btn.textContent = 'Reemplazado ✔'; btn.disabled = true;
             const luego = document.getElementById('actBtnLuego'); if (luego) luego.textContent = 'Cerrar';
+            if (nombreElegido && nombreElegido !== nombreActual) {
+              btn.textContent = 'Reintentar'; btn.disabled = false;
+              decir('⚠ Se guardó con otro nombre ("' + nombreElegido + '"), así que el programa en uso NO se reemplazó. Toque "Reintentar": en "Nombre" pegue con Ctrl + V la ubicación copiada (' + (rutaActual || nombreActual) + ') y toque Guardar.', '#b45309');
+              nombreElegido = '';
+              return;
+            }
             decir('Listo: el programa quedó actualizado a la versión ' + m.version + ' (se reemplazó la versión anterior). Cierre esta pestaña y vuelva a abrir el programa, o toque F5. Los usuarios, la configuración y el historial se conservan.', '#047857');
           };
+          let nombreElegido = '';
           const elegirYGuardar = async function () {
+            await copiarRuta();
             const destino = await window.showSaveFilePicker({ id: 'gcm-programa', suggestedName: nombreActual, types: [{ description: 'Programa Gastos Causídicos (HTML)', accept: { 'text/html': ['.html', '.htm'] } }] });
+            nombreElegido = destino.name || '';
             await escribir(destino);
-            await recordarArchivoPrograma(destino);
+            if (nombreElegido === nombreActual) await recordarArchivoPrograma(destino);
           };
           btn.onclick = async function () {
             try {
@@ -5620,7 +5722,7 @@ NOTA: Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modif
           else { pImg.removeAttribute('src'); pImg.classList.add('hidden'); }
           pTot.textContent = '[El Monto del Plan asciende a ' + formatCurrency(state.planTotal || 0) + ']';
           pTot.style.display = hasDatos ? '' : 'none';
-          if (pDes) pDes.innerHTML = htmlResumenPlan(false);
+          if (pDes) pDes.innerHTML = '';   /* el primer pago y las cuotas ya están en el cuadro del plan */
         } else {
           pb.classList.add('hidden');
         }
@@ -5692,7 +5794,6 @@ NOTA: Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modif
             <p style="font-size:10pt; font-weight:bold; text-transform:uppercase; background-color:#a5f3fc; display:inline-block; padding:1px 3px; margin-bottom:2px;">Cuadro de las cuotas del plan de pagos ofrecido:</p>
             ${state.planTotal > 0 ? `<p style="font-size:10pt; font-weight:bold; background-color:#cffafe; display:inline-block; padding:1px 3px; margin:0 0 6px 0;">[El Monto del Plan asciende a ${formatCurrency(state.planTotal)}]</p>` : ''}
             ${state.planImg ? `<br><img src="${state.planImg}" style="max-width:100%; width:520px; border:1px solid #94a3b8;" alt="Plan de cuotas">` : ''}
-            ${htmlResumenPlan(true)}
           </div>`;
       }
       return `
@@ -7327,7 +7428,7 @@ NOTA: Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modif
               <tr>
                 <td class="bold" style="color: #3730a3;">Honorarios</td>
                 <td class="right bold" style="color: #3730a3;">${formatCurrency(cr.honorarios)}</td>${fc('honorarios')}
-                <td>${cr.honorariosDetalleText}</td>
+                <td>${cr.honorariosDetalleText}${detalleCuotasHonorariosInforme() ? `<br><span style="color:#7c3aed; font-weight:bold; font-size:9pt;">${detalleCuotasHonorariosInforme()}</span>` : ''}</td>
               </tr>
               <tr class="gray">
                 <td style="padding-left: 20px;">aportes</td>
@@ -7337,7 +7438,7 @@ NOTA: Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modif
               <tr class="gray">
                 <td style="padding-left: 20px;">tasa de justicia</td>
                 <td class="right">${formatCurrency(cr.tasaJusticia)}</td>${fc('tasaJusticia')}
-                <td>${cr.isMinimoTasaApplied ? `Mínimo Legal ($ ${cr.tasaMinimaVal.toLocaleString('es-AR')})` : `${cr.tasaPct}% sobre base`}</td>
+                <td>${cr.isMinimoTasaApplied ? `Mínimo Legal ($ ${cr.tasaMinimaVal.toLocaleString('es-AR')})` : `${cr.tasaPct}% sobre base`}<br><span style="color:#64748b; font-size:8.5pt;">${detalleBaseTasaInforme()}</span></td>
               </tr>
               <tr class="gray">
                 <td style="padding-left: 20px;">s/ tasa de justicia</td>
@@ -7371,17 +7472,6 @@ NOTA: Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modif
                 <td class="right">${formatCurrency(cr.totalMasGastos)}</td>${fc('totalMasGastos')}
                 <td>Total General Exigible</td>
               </tr>` : ''}
-              <tr class="yellow">
-                <td>Monto según certificado para calculo de tasa de justicia</td>
-                <td class="right">${formatCurrency(cr.baseTasa)}</td>${fc('baseTasa')}
-                <td>Base declarada</td>
-              </tr>
-              ${(honorariosEnVariasCuotas(cr) || honorariosEnVariasCuotas(finW)) ? `<tr>
-                <td class="bold">Honorarios (${cr.cuotasCount} cuotas)</td>
-                <td class="right bold">${formatCurrency(cr.honorarioCuota)}</td>${fc('honorarioCuota')}
-                <td>Cuota individual</td>
-              </tr>` : ''}
-              ${aclaracionesHonorarios().length ? `<tr><td colspan="${finW ? 4 : 3}" style="font-size:8.5pt; font-style:italic; color:#475569; padding-left:20px;">${aclaracionesHonorarios().map(t => '<b style="font-style:normal;">Aclaración:</b> ' + escapeHtmlBasic(t)).join('<br>')}</td></tr>` : ''}
             </tbody>
           </table>
 
@@ -7390,7 +7480,7 @@ NOTA: Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modif
           ${getPlanBlockHtmlForDoc(true)}
 
           <div class="footer">
-            <p><strong>Referencia:</strong> ${cuenta} | <strong>Fecha de liquidación:</strong> ${formatFechaAR(fecha)}</p>
+            <p><strong>Cuenta/Partida/Patente:</strong> ${cuenta}${textoCertificados() ? ' | <strong>Certificado/s de deuda N°:</strong> ' + escHtml(textoCertificados()) : ''} | <strong>Fecha de liquidación:</strong> ${formatFechaAR(fecha)}</p>
             <p style="font-style: italic; color: #475569; margin-top: 8px; font-size: 9.5pt; line-height: 1.3;">
               <strong>Nota:</strong> Los valores son con Vencimiento al día de la fecha, pudiendo sufrir modificaciones en base a eventuales aumentos de las Tasas Judiciales, al Estado Procesal de los autos y al incremento de intereses y recargos del capital reclamado y demás normativa tributaria.-
             </p>
